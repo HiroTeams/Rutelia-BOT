@@ -6,7 +6,7 @@ Steps to run this project:
 2. Setup database settings inside `ormconfig.json` file
 3. Run `npm start` command
 \n
-Liste des commandes:\n
+Liste des commandes: </br>
 \n
 +help - commande d'aide \n
 +ban [@mention|id|pseudo#tag] [raison] - Bannir un utilisateur \n
