@@ -1,0 +1,16 @@
+{
+  "prefix": "+",
+  "token": "NzU2MjA3MTA4MzExMjIwMjQ1.X2OewA.LEHBfcgSRJeYrHr9RGiwsDhYwNY",
+  "discordId": "737020423111180360",
+  "staffRoleId": "804666644654981172",
+  "status": [
+    "Rutélia bot by HiroTeam | +help",
+    "Rutélia bot | +help",
+    "Regarde {users} joueurs sur Rutélia"
+  ],
+  "boosterChannelText": "{booster} booster",
+  "onlineChannelText": "{online_member} en ligne",
+  "memberChannelText": "{member} membres",
+  "mcpeServerIp": "rutelia-mc.fr",
+  "mcpeServerPort": 19132
+}
