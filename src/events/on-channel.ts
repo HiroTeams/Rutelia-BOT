@@ -3,7 +3,7 @@ import {GuildChannel} from "discord.js";
 import {MuteSystemManager} from "../manager/mute-system.manager";
 
 @Discord()
-export class OnChannel{
+export abstract class OnChannel{
     @On('channelCreate')
     onChannelCreation([channel]: [GuildChannel]){
         if (channel.type === 'text') {

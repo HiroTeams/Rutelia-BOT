@@ -13,11 +13,13 @@ export abstract class CloseTicket{
     ){
         const channelId = command.channel.id;
         const channel = command.guild.channels.cache.get(channelId);
-        await command.reply(makeEmbedMessage(command.author, 'Ce ticket va être supprimé dans 5 secondes...'))
         if(channel.name.startsWith('ticket-')){
+            await command.reply(makeEmbedMessage(command.author, 'Ce ticket va être supprimé dans 5 secondes...'));
             setTimeout(() => {
                 channel.delete();
             }, 5000)
+        } else {
+            command.reply("Tu n'est pas dans un salon ticket")
         }
     }
 }

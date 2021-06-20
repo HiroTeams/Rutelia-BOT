@@ -1,8 +1,9 @@
 import {Main} from "../Main";
-import {getConnection} from "typeorm";
+import {getConnection, getRepository} from "typeorm";
 import {UserEntity} from "../entities/user.entity";
 // @ts-ignore
 import * as config from '../resources/config.json';
+
 export class DatabaseManager {
     async init() {
         const guild = await Main.Client.guilds.fetch(config.discordId);
@@ -21,12 +22,23 @@ export class DatabaseManager {
             const targetUser = await userRepository.findOne({
                 userId: id
             })
-            if(targetUser) continue;
+            if (targetUser) continue;
             await userRepository.save({
                 userId: id
             });
             i++;
         }
         console.info(`[INFO] Initialisation de ${i} utilisateur(s) en ${Date.now() - timeStamp} ms`);
+    }
+
+    async registerNewUser(id: string) {
+        const userRepository = getRepository(UserEntity);
+        const targetUser = await userRepository.findOne({
+            userId: id
+        })
+        if (targetUser) return;
+        await userRepository.save({
+            userId: id
+        });
     }
 }

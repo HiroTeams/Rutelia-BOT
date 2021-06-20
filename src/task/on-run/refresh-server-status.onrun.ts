@@ -35,30 +35,32 @@ export class RefreshServerStatus implements OnRun{
             if(memberGuildChannel){
                 memberGuildChannel.setName(replace(config.memberChannelText, {
                     member: await statsManager.getDiscordMembers()
-                }));
+                })).catch(e => console.log(e));
             }
         }
-        const onlineChannel = this.channelRepository.findOne({
+        const onlineChannel = await this.channelRepository.findOne({
             reference: 'online_channel'
         });
         if(onlineChannel){
-            const memberGuildChannel = this.guild.channels.cache.get(memberChannel.channelId);
+            const memberGuildChannel = this.guild.channels.cache.get(onlineChannel.channelId);
             if(memberGuildChannel){
+                const onlineMember =  await statsManager.getDiscordMembers(true);
                 memberGuildChannel.setName(replace(config.onlineChannelText, {
-                    online_member: await statsManager.getDiscordMembers(true)
-                }));
+                    online_member: onlineMember
+                })).catch(e => console.log(e));
+
             }
         }
 
-        const boosterChannel = this.channelRepository.findOne({
+        const boosterChannel = await this.channelRepository.findOne({
             reference: 'booster_channel'
         });
         if(boosterChannel){
-            const memberGuildChannel = this.guild.channels.cache.get(memberChannel.channelId);
+            const memberGuildChannel = this.guild.channels.cache.get(boosterChannel.channelId);
             if(memberGuildChannel){
                 memberGuildChannel.setName(replace(config.boosterChannelText, {
                     booster: await statsManager.getBooster()
-                }));
+                })).catch(e => console.log(e));
             }
         }
 

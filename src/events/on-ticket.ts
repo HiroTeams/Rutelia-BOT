@@ -3,7 +3,7 @@ import {TicketManager} from "../manager/ticket.manager";
 import {Message, MessageReaction, User} from "discord.js";
 
 @Discord()
-export class OnTicket {
+export abstract class OnTicket {
     private ticketManager: TicketManager;
 
     constructor() {

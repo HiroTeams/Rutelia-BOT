@@ -19,6 +19,7 @@
       "@typescript-eslint/parser": "^4.9.1",
       "dateformat": "^4.5.1",
       "discord.js": "^12.5.1",
+      "dotenv": "^8.2.0",
       "eslint": "^7.15.0",
       "install": "^0.13.0",
       "minecraft-query": "^1.0.9",

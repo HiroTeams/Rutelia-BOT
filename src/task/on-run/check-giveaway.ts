@@ -28,34 +28,30 @@ export class CheckGiveaway implements OnRun{
         for (const giveaway of endGiveway){
             const channel = guild.channels.cache.get(giveaway.channelId);
             if(channel instanceof TextChannel){
-                const message = channel.messages.cache.get(giveaway.messageId) || await channel.messages.fetch(giveaway.messageId);
+                var message;
+                try {
+                    message = channel.messages.cache.get(giveaway.messageId) || await channel.messages.fetch(giveaway.messageId);
+                } catch (e) {
+
+                }
 
                 if(message){
 
                     var messageReaction = message.reactions.cache.get('🔥').users.cache.filter(user => !user.bot).array();
-                    messageReaction = this.shuffle(messageReaction);
-                    const winners = messageReaction.splice(0, giveaway.winnerQuantity);
+                    messageReaction = messageReaction.sort((a, b) => 0.5 - Math.random());
+                    var winners = messageReaction.splice(0, giveaway.winnerQuantity);
+                    // @ts-ignore
+                    winners = winners.map((user) => {
+                        return `<@${user.id}>\n`});
+
                     var clientAuthor = message.author;
                     await message.delete();
                     const author = guild.members.cache.get(giveaway.ownerId) || await guild.members.fetch(giveaway.ownerId);
                     const authorUser = (author && author.user) || clientAuthor;
-                    channel.send('@everyone', makeEmbedMessage(authorUser, `🔥 __**Giveaway**__ **[FIN]**\n\n**Description:** ${giveaway.description}\n**Gagnant(s):** \n${winners.map((user) => {
-                        return `<@${user.id}>\n`;
-                    }).join("\n")}\n\n**Merci à tous d'avoir participer !**`))
+                    channel.send(makeEmbedMessage(authorUser, `🔥 __**Giveaway**__ **[FIN]**\n\n**Description:** ${giveaway.description}\n**Gagnant(s):** \n${winners.join(" ")}\n\n**Merci à tous d'avoir participer !**`))
                 }
             }
             await this.giveawayEntity.remove(giveaway);
         }
-    }
-
-    shuffle(a) {
-        var j, x, i;
-        for (i = a.length - 1; i > 0; i--) {
-            j = Math.floor(Math.random() * (i + 1));
-            x = a[i];
-            a[i] = a[j];
-            a[j] = x;
-        }
-        return a;
     }
 }

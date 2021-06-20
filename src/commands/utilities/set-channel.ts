@@ -9,7 +9,7 @@ interface setChannelArgs{
     type: string;
 }
 export abstract class SetChannel {
-    @Command('setchannel: type')
+    @Command('setchannel :type')
     @Guard(NotBot, IsAdminGuard)
     @Infos({
         description: '`setchannel [join|quit] [id]` - Channel où envoyer les messages de bienvenue et de quitte'

@@ -41,7 +41,8 @@ export class MuteSystemManager{
             {
                 id: (await this.getMuteRole()).id,
                 deny: ['SEND_MESSAGES']
-            }
+            },
+            ...channel.permissionOverwrites.array()
         ]);
     }
 }

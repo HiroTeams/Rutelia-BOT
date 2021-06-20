@@ -1,8 +1,8 @@
 {
-  "prefix": "+",
-  "token": "NzU2MjA3MTA4MzExMjIwMjQ1.X2OewA.LEHBfcgSRJeYrHr9RGiwsDhYwNY",
-  "discordId": "737020423111180360",
-  "staffRoleId": "804666644654981172",
+  "prefix": "*",
+  "token": "NzU2MjA3MTA4MzExMjIwMjQ1.X2OewA.4YodV0fRoK5aAq1m_s_Yge8VUMo",
+  "discordId": "673224847819538435",
+  "staffRoleId": "673227660263948379",
   "status": [
     "Rutélia bot by HiroTeam | +help",
     "Rutélia bot | +help",
@@ -12,5 +12,6 @@
   "onlineChannelText": "{online_member} en ligne",
   "memberChannelText": "{member} membres",
   "mcpeServerIp": "rutelia-mc.fr",
-  "mcpeServerPort": 19132
+  "mcpeServerPort": 19132,
+  "defaultRoleId": "673226424815190028"
 }

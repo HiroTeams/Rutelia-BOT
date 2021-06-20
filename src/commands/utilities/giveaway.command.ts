@@ -24,7 +24,8 @@ export abstract class GiveawayCommand{
     async giveaway(
         command: CommandMessage<GiveawayArgs>
     ){
-        if(!command.args.winner) return command.reply('Tu dois inserer le nombre de gagnant')
+        if(!command.args.winner) return command.reply('Tu dois inserer le nombre de gagnant');
+        if(isNaN(Number(command.args.winner))) return command.reply('Tu dois inserer un nombre pour le nombre de gagnant');
         if(!command.args.time) return mustInsertTime(command);
         const timeToGiveaway = convertStringTime(command.args.time);
         if(!timeToGiveaway) return mustInsertValidTime(command);

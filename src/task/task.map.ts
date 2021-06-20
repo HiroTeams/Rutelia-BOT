@@ -54,7 +54,7 @@ export class TaskMap {
             for (const runner of tenMinuteRunners){
                 this.runners.get(runner).onRun();
             }
-        }, 1000 * 60 * 10)
+        }, 1000 * 60 * 10 + 50)
 
         const tweeMinuteRunners = [CheckMcpeStats.NAME];
         setInterval(() => {

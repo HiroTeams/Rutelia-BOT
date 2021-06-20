@@ -26,8 +26,6 @@ export class DiscordStatsManager{
 
     async getBooster(){
         const guild = this.client.guilds.cache.get(config.discordId) || await this.client.guilds.fetch(config.discordId);
-        const members = await guild.members.fetch();
-        const boosters = members.filter(m => !!m.premiumSinceTimestamp).size;
-        return boosters;
+        return guild.premiumSubscriptionCount;
     }
 }

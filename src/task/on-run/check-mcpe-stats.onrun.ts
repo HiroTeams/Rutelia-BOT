@@ -28,14 +28,19 @@ export class CheckMcpeStats implements OnRun{
         for (const mcpeStatsMessage of mcpeStatsMessages){
             const channel = guild.channels.cache.get(mcpeStatsMessage.channelId);
             if(channel instanceof TextChannel){
-                const message = channel.messages.cache.get(mcpeStatsMessage.messageId) || await channel.messages.fetch(mcpeStatsMessage.messageId);
+                var message;
+                try {
+                    message = channel.messages.cache.get(mcpeStatsMessage.messageId) || await channel.messages.fetch(mcpeStatsMessage.messageId);
+                }catch (e) {
+
+                }
                 if(message){
                     const q = new Query({host: config.mcpeServerIp, port: config.mcpeServerPort, timeout: 7500});
                     q.fullStat()
                         .then(async success => {
-                            message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${success['version']}\nJoueur(s): ${success['players'].join(', ')}\n`));
+                            message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${success['version']}\nJoueur(s) connecté(s): ${success['max_players'] + '/' + success['port']}\n`));
                         }).catch(async () => {
-                        message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s): [x]\n`));
+                        message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s) connecté(s): [x]\n`));
                     })
                 } else {
                     await this.messageRepository.remove(mcpeStatsMessage);

@@ -24,7 +24,12 @@ export class TicketManager {
             }
         });
         for (const ticketEntity of ticketEntities) {
-            const channel = await Main.Client.channels.fetch(ticketEntity.channelId);
+            var channel;
+            try {
+                channel = await Main.Client.channels.fetch(ticketEntity.channelId);
+            } catch (e) {
+
+            }
             if (!channel) continue;
             if (channel instanceof TextChannel) {
                 await channel.messages.fetch();
@@ -56,34 +61,36 @@ export class TicketManager {
         const guild = message.guild;
         if (guild.channels.cache.find(channel => channel.name === `Ticket-${user.username}`.toLowerCase())) return;
         const targetChannel = guild.channels.cache.find(guildChannel => guildChannel.id === channel.channelId);
-        if (channel) {
-            var ticketChannel: TextChannel = await guild.channels.create(`Ticket-${user.username}`, {
-                type: 'text',
-                parent: targetChannel
-            });
-        } else {
-            var ticketChannel: TextChannel = await guild.channels.create(`Ticket-${user.username}`, {
-                type: 'text'
-            });
-        }
-
-        await ticketChannel.overwritePermissions([
+        const defaultPermissions = [
             {
-                type: "member",
-                id: user.id,
-                allow: ["VIEW_CHANNEL", "SEND_MESSAGES"]
-            }, {
+                id: guild.roles.everyone,
+                deny: "VIEW_CHANNEL"
+            },
+            {
                 type: "role",
                 id: config.staffRoleId,
                 allow: ["VIEW_CHANNEL", "SEND_MESSAGES"]
             },
             {
-                id: guild.id,
-                deny: "VIEW_CHANNEL"
+                id: user.id,
+                allow: ["VIEW_CHANNEL", "SEND_MESSAGES"]
             }
-        ]);
-
-        ticketChannel.send(user ,makeEmbedMessage(Main.Client.user, `Hey ${user}\n\nDécris nous ton probléme avec le plus de détails possible pour un service plus éfficace !\n\nQuand ton problème sera résolu, merci de +` + "`close` pour fermer le ticket"))
+        ];
+        if (channel) {
+            var ticketChannel: TextChannel = await guild.channels.create(`Ticket-${user.username}`, {
+                type: 'text',
+                parent: targetChannel,
+                // @ts-ignore
+                permissionOverwrites: defaultPermissions
+            });
+        } else {
+            var ticketChannel: TextChannel = await guild.channels.create(`Ticket-${user.username}`, {
+                type: 'text',
+                // @ts-ignore
+                permissionOverwrites: defaultPermissions
+            });
+        }
+        ticketChannel.send(user, makeEmbedMessage(Main.Client.user, `Hey ${user}\n\nDécris nous ton probléme avec le plus de détails possible pour un service plus éfficace !\n\nQuand ton problème sera résolu, merci de ` + config.prefix + " `close` pour fermer le ticket"))
     }
 
     async removeTicketMessage(message: Message) {

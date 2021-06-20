@@ -1,7 +1,10 @@
 {
    "compilerOptions": {
-      "module": "commonjs",
+      "module": "CommonJS",
       "target": "es2017",
+      "moduleResolution": "Node",
+      "allowSyntheticDefaultImports": true,
+      "removeComments": true,
       "noImplicitAny": false,
       "sourceMap": true,
       "outDir": "build",
@@ -10,11 +13,15 @@
       "declaration": true,
       "importHelpers": true,
       "forceConsistentCasingInFileNames": true,
+      "incremental": true,
+      "resolveJsonModule": true,
+      "isolatedModules": true,
+      "pretty": true,
       "lib": [
          "es2017",
          "esnext.asynciterable"
-      ],
-      "moduleResolution": "node"
+      ]
+
    },
    "exclude": [
       "node_modules",
