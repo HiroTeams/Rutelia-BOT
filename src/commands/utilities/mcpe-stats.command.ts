@@ -7,7 +7,7 @@ import {getRepository} from "typeorm";
 import {MessageEntity} from "../../entities/message.entity.";
 import {IsAdminGuard} from "../../utils/guards/is-admin.guard";
 
-const Query = require("minecraft-query");
+const fetch = require('node-fetch');
 
 export abstract class McpeStats {
     @Command('mcpestats')
@@ -18,26 +18,29 @@ export abstract class McpeStats {
     async giveaway(
         command: CommandMessage
     ) {
-        const q = new Query({host: config.mcpeServerIp, port: config.mcpeServerPort, timeout: 7500});
         const messageRepository = getRepository(MessageEntity);
-        q.fullStat()
-            .then(async success => {
-                console.log(success)
-                const message = await command.reply(makeEmbedMessage(command.author, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${success['version']}\nJoueur(s) connecté(s): ${success['max_players'] + '/' + success['port']}\n`));
-                messageRepository.save(messageRepository.create({
-                    messageId: message.id,
-                    channelId: message.channel.id,
-                    reference: 'mcpe-stats'
-                }));
-
-            }).catch(async () => {
-            const message = await command.reply(makeEmbedMessage(command.author, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s) connecté(s): [x]\n`));
-            messageRepository.save(messageRepository.create({
-                messageId: message.id,
-                channelId: message.channel.id,
-                reference: 'mcpe-stats'
-            }));
-        })
-
+        try {
+            await fetch(`https://api.mcsrvstat.us/bedrock/2/${config.mcpeServerIp}:${config.mcpeServerPort}`)
+                .then(res => res.json())
+                .then(async (json) => {
+                    if(json.online){
+                        const message = await command.reply(makeEmbedMessage(command.author, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${json['version']}\nJoueur(s) connecté(s): ${json.players.online + '/' + json.players.max}\n`));
+                        messageRepository.save(messageRepository.create({
+                            messageId: message.id,
+                            channelId: message.channel.id,
+                            reference: 'mcpe-stats'
+                        }));
+                    } else {
+                        const message = await command.reply(makeEmbedMessage(command.author, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s) connecté(s): [x]\n`));
+                        messageRepository.save(messageRepository.create({
+                            messageId: message.id,
+                            channelId: message.channel.id,
+                            reference: 'mcpe-stats'
+                        }));
+                    }
+                });
+        } catch (error) {
+            console.log(error);
+        }
     }
 }

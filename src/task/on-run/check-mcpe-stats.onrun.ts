@@ -7,7 +7,7 @@ import * as config from "../../resources/config.json";
 import {TextChannel} from "discord.js";
 import {makeEmbedMessage} from "../../utils/message/embed.function";
 import {Main} from "../../Main";
-const Query = require("minecraft-query");
+const fetch = require('node-fetch');
 
 export class CheckMcpeStats implements OnRun{
     public static readonly NAME = 'check-mcpe-stats';
@@ -35,13 +35,19 @@ export class CheckMcpeStats implements OnRun{
 
                 }
                 if(message){
-                    const q = new Query({host: config.mcpeServerIp, port: config.mcpeServerPort, timeout: 7500});
-                    q.fullStat()
-                        .then(async success => {
-                            message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${success['version']}\nJoueur(s) connecté(s): ${success['max_players'] + '/' + success['port']}\n`));
-                        }).catch(async () => {
-                        message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s) connecté(s): [x]\n`));
-                    })
+                    try {
+                        await fetch(`https://api.mcsrvstat.us/bedrock/2/${config.mcpeServerIp}:${config.mcpeServerPort}`)
+                            .then(res => res.json())
+                            .then(async (json) => {
+                                if(json.online){
+                                    message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 💚\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: ${json['version']}\nJoueur(s) connecté(s): ${json.players.online + '/' + json.players.max}\n`));
+                                } else {
+                                    message.edit(makeEmbedMessage(Main.Client.user, `__Status du serveur__\n\nStatus: 🔴\n\nIp: ${config.mcpeServerIp}\nPort: ${config.mcpeServerPort}\nVersion: [x]\nJoueur(s) connecté(s): [x]\n`));
+                                }
+                            });
+                    } catch (error) {
+                        console.log(error);
+                    }
                 } else {
                     await this.messageRepository.remove(mcpeStatsMessage);
                 }
